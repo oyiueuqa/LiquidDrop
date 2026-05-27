@@ -44,15 +44,17 @@ Health Check Path: /healthz
 
 Render automatically provides `PORT`, and `server.js` already uses it.
 
-## Rooms and privacy
+## Optional rooms
 
-On public hosting, all users would normally share one server. To avoid random users seeing each other, LiquidDrop now creates a private room in the URL:
+By default, devices opening the same Render URL join the shared `public` room and should discover each other immediately.
+
+Rooms are optional. If you want to isolate a group, manually add a room to the URL:
 
 ```txt
-https://your-app.onrender.com/?room=abc123...
+https://your-app.onrender.com/?room=my-private-room
 ```
 
-The QR code includes the same room, so only devices opening that room URL discover each other.
+The QR code preserves that room only when it exists in the current URL. Normal visits without `?room=...` stay in the shared public room.
 
 ## Optional public URL override
 
@@ -61,10 +63,6 @@ If you use a custom domain or want to force the QR URL, set this Render environm
 ```txt
 PUBLIC_URL=https://your-domain.com
 ```
-
-## Vercel note
-
-The project still includes a basic `vercel.json` and `api/info.js`, but Vercel is not recommended for full functionality because it is not designed for persistent Socket.IO servers. Use Render for the full app.
 
 ## Validation
 

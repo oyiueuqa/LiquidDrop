@@ -8,9 +8,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check api/info.js && node --check public/js/app.js && node --check public/js/qrcode.js",
-    "test": "npm run check",
-    "vercel-build": "npm run check"
+    "check": "node --check server.js && node --check public/js/app.js && node --check public/js/qrcode.js",
+    "test": "npm run check"
   },
   "keywords": [],
   "author": "",

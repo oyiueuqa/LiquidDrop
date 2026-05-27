@@ -623,42 +623,13 @@ body.dark .modal-file-ico {
 
 .me-dot,
 .peer-online {
-    position: relative;
-    width: 9px;
-    height: 9px;
-    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
     border-radius: 999px;
-    background: radial-gradient(
-        circle at 35% 30%,
-        #d9ffe7 0 12%,
-        var(--success) 46%,
-        color-mix(in srgb, var(--success) 62%, #0b5c2d) 100%
-    );
+    background: var(--success);
     box-shadow:
-        0 0 0 4px color-mix(in srgb, var(--success) 13%, transparent),
-        0 0 18px color-mix(in srgb, var(--success) 58%, transparent);
-}
-
-.me-dot::after,
-.peer-online::after {
-    content: "";
-    position: absolute;
-    inset: -7px;
-    border-radius: inherit;
-    border: 1px solid color-mix(in srgb, var(--success) 42%, transparent);
-    animation: statusPulse 1.9s ease-out infinite;
-}
-
-@keyframes statusPulse {
-    0% {
-        opacity: 0.72;
-        transform: scale(0.55);
-    }
-    70%,
-    100% {
-        opacity: 0;
-        transform: scale(1.45);
-    }
+        0 0 0 5px color-mix(in srgb, var(--success) 16%, transparent),
+        0 0 18px color-mix(in srgb, var(--success) 60%, transparent);
 }
 
 .divider {
@@ -690,14 +661,14 @@ body.dark .modal-file-ico {
 /* ---------- Peers / empty state fit inside available height ---------- */
 .peers {
     min-height: 0;
-    width: min(788px, calc(100% + 48px));
-    margin: -20px auto 0;
-    padding: 24px;
+    width: min(756px, calc(100% + 16px));
+    margin: -8px auto 0;
+    padding: 8px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: minmax(112px, 1fr);
-    gap: clamp(9px, 1.5vh, 14px);
-    overflow: visible;
+    gap: clamp(8px, 1.4vh, 13px);
+    overflow: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
 }
@@ -721,7 +692,7 @@ body.dark .modal-file-ico {
     -webkit-appearance: none;
     color: inherit;
     cursor: pointer;
-    overflow: visible;
+    overflow: hidden;
     text-align: center;
     transition:
         transform 200ms ease,
@@ -737,7 +708,7 @@ body.dark .modal-file-ico {
 }
 
 .peer:hover {
-    transform: translateY(-4px) scale(1.012);
+    transform: translateY(-3px) scale(1.01);
     border-color: var(--stroke);
     background:
         linear-gradient(
@@ -748,8 +719,7 @@ body.dark .modal-file-ico {
         var(--glass-hover);
     box-shadow:
         inset 0 1px 0 var(--inner),
-        0 22px 58px color-mix(in srgb, var(--accent) 18%, transparent),
-        0 10px 28px rgba(15, 23, 42, 0.12);
+        var(--shadow);
 }
 
 body.dark .peer:hover {
@@ -768,9 +738,8 @@ body.dark .peer:hover {
 
 .peer-online {
     position: absolute;
-    z-index: 3;
-    top: 17px;
-    right: 17px;
+    top: 13px;
+    right: 13px;
 }
 
 .peer-avatar {
@@ -1499,9 +1468,6 @@ body.dark .btn-done {
     }
 
     .peers {
-        width: min(100% + 32px, 100vw);
-        margin-top: -14px;
-        padding: 18px 16px;
         grid-auto-rows: minmax(96px, 1fr);
         gap: 8px;
     }
@@ -1521,8 +1487,8 @@ body.dark .btn-done {
     }
 
     .peer-online {
-        top: 14px;
-        right: 14px;
+        top: 10px;
+        right: 10px;
     }
 
     .empty {

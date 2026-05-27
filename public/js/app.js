@@ -25,7 +25,6 @@ const LANG = {
     notifOff: "Notifications disabled",
     notifBlocked: "Notifications blocked — check browser settings",
     notifUnsupported: "Notifications not supported in this browser",
-    realtimeUnavailable: "Realtime server unavailable",
     scanToConnect: "Scan to connect",
     language: "Language",
     infoDesc:
@@ -58,7 +57,6 @@ const LANG = {
     notifOff: "Powiadomienia wyłączone",
     notifBlocked: "Powiadomienia zablokowane — sprawdź ustawienia przeglądarki",
     notifUnsupported: "Brak obsługi powiadomień w tej przeglądarce",
-    realtimeUnavailable: "Serwer realtime niedostępny",
     scanToConnect: "Zeskanuj aby połączyć",
     language: "Język",
     infoDesc:
@@ -91,7 +89,6 @@ const LANG = {
     notifOff: "Desactivadas",
     notifBlocked: "Bloqueadas",
     notifUnsupported: "No soportado",
-    realtimeUnavailable: "Servidor realtime no disponible",
     scanToConnect: "Escanea para conectar",
     language: "Idioma",
     infoDesc:
@@ -123,7 +120,6 @@ const LANG = {
     notifOff: "Deaktiviert",
     notifBlocked: "Blockiert",
     notifUnsupported: "Nicht unterstützt",
-    realtimeUnavailable: "Realtime-Server nicht verfügbar",
     scanToConnect: "Scannen zum Verbinden",
     language: "Sprache",
     infoDesc: "LiquidDrop teilt Dateien im selben WLAN.",
@@ -155,7 +151,6 @@ const LANG = {
     notifOff: "Désactivées",
     notifBlocked: "Bloquées",
     notifUnsupported: "Non supporté",
-    realtimeUnavailable: "Serveur realtime indisponible",
     scanToConnect: "Scanner pour connecter",
     language: "Langue",
     infoDesc: "LiquidDrop partage des fichiers sur le même Wi-Fi.",
@@ -186,7 +181,6 @@ const LANG = {
     notifOff: "通知オフ",
     notifBlocked: "ブロック",
     notifUnsupported: "非対応",
-    realtimeUnavailable: "リアルタイムサーバーが利用できません",
     scanToConnect: "スキャンして接続",
     language: "言語",
     infoDesc: "同じWi-Fi上でファイルを共有。",
@@ -201,8 +195,7 @@ const MOON =
 class LiquidDrop {
   constructor() {
     this.room = this.getRoom();
-    this.ensureRoomUrl();
-    this.socket = io({ query: { room: this.room } });
+    this.socket = this.room ? io({ query: { room: this.room } }) : io();
     this.myInfo = null;
     this.peers = [];
     this.selectedPeer = null;
@@ -231,23 +224,7 @@ class LiquidDrop {
     const params = new URLSearchParams(location.search);
     const room = params.get("room");
     if (room && /^[a-zA-Z0-9_-]{6,64}$/.test(room)) return room;
-
-    if (crypto.randomUUID)
-      return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
-
-    const bytes = new Uint8Array(8);
-    crypto.getRandomValues(bytes);
-    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  ensureRoomUrl() {
-    if (location.protocol === "file:") return;
-
-    const url = new URL(location.href);
-    if (url.searchParams.get("room") === this.room) return;
-
-    url.searchParams.set("room", this.room);
-    history.replaceState(null, "", url);
+    return "";
   }
 
   cacheDom() {
@@ -317,13 +294,15 @@ class LiquidDrop {
       url = location.origin;
     }
 
-    try {
-      const shareUrl = new URL(url, location.href);
-      shareUrl.searchParams.set("room", this.room);
-      url = shareUrl.toString();
-    } catch (e) {
-      const separator = url.includes("?") ? "&" : "?";
-      url = `${url}${separator}room=${encodeURIComponent(this.room)}`;
+    if (this.room) {
+      try {
+        const shareUrl = new URL(url, location.href);
+        shareUrl.searchParams.set("room", this.room);
+        url = shareUrl.toString();
+      } catch (e) {
+        const separator = url.includes("?") ? "&" : "?";
+        url = `${url}${separator}room=${encodeURIComponent(this.room)}`;
+      }
     }
 
     this.serverUrl = url;
@@ -390,11 +369,6 @@ class LiquidDrop {
   }
 
   bindSocket() {
-    this.socket.on("connect_error", () => {
-      if (!this.myInfo)
-        this.el.selfName.textContent = this.t("realtimeUnavailable");
-    });
-
     this.socket.on("your-info", (info) => {
       this.myInfo = info;
       this.el.selfIcon.querySelector("span").textContent = info.device.icon;
