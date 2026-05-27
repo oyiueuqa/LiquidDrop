@@ -1,0 +1,26 @@
+{
+  "name": "liquiddrop",
+  "version": "1.0.0",
+  "description": "Local-first file sharing UI with Liquid Glass styling.",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check api/info.js && node --check public/js/app.js && node --check public/js/qrcode.js",
+    "test": "npm run check",
+    "vercel-build": "npm run check"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.3"
+  }
+}
