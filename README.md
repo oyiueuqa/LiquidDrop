@@ -18,21 +18,6 @@ Open:
 
 Render is the recommended free hosting option for this project because it can run a persistent Node.js process and supports WebSockets/Socket.IO.
 
-### Option A: Render Blueprint
-
-This repo includes `render.yaml`.
-
-1. Push the project to GitHub.
-2. Open Render Dashboard.
-3. Choose **New +** → **Blueprint**.
-4. Select the repository.
-5. Render will use:
-   - `buildCommand: npm ci`
-   - `startCommand: npm start`
-   - `healthCheckPath: /healthz`
-
-### Option B: Manual Render Web Service
-
 Create a new **Web Service** and use:
 
 ```txt
@@ -44,17 +29,9 @@ Health Check Path: /healthz
 
 Render automatically provides `PORT`, and `server.js` already uses it.
 
-## Optional rooms
+## Discovery behavior
 
-By default, devices opening the same Render URL join the shared `public` room and should discover each other immediately.
-
-Rooms are optional. If you want to isolate a group, manually add a room to the URL:
-
-```txt
-https://your-app.onrender.com/?room=my-private-room
-```
-
-The QR code preserves that room only when it exists in the current URL. Normal visits without `?room=...` stay in the shared public room.
+Devices opening the same Render URL join the same public discovery space and should see each other immediately. The app no longer creates `?room=...` automatically.
 
 ## Optional public URL override
 

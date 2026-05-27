@@ -194,8 +194,8 @@ const MOON =
 
 class LiquidDrop {
   constructor() {
-    this.room = this.getRoom();
-    this.socket = this.room ? io({ query: { room: this.room } }) : io();
+    this.removeRoomFromUrl();
+    this.socket = io();
     this.myInfo = null;
     this.peers = [];
     this.selectedPeer = null;
@@ -220,11 +220,14 @@ class LiquidDrop {
     return (LANG[this.lang] || LANG.en)[k] || LANG.en[k] || k;
   }
 
-  getRoom() {
-    const params = new URLSearchParams(location.search);
-    const room = params.get("room");
-    if (room && /^[a-zA-Z0-9_-]{6,64}$/.test(room)) return room;
-    return "";
+  removeRoomFromUrl() {
+    if (location.protocol === "file:") return;
+
+    const url = new URL(location.href);
+    if (!url.searchParams.has("room")) return;
+
+    url.searchParams.delete("room");
+    history.replaceState(null, "", url);
   }
 
   cacheDom() {
@@ -292,17 +295,6 @@ class LiquidDrop {
     } catch (e) {
       // fallback do location.origin jeśli fetch zawiedzie
       url = location.origin;
-    }
-
-    if (this.room) {
-      try {
-        const shareUrl = new URL(url, location.href);
-        shareUrl.searchParams.set("room", this.room);
-        url = shareUrl.toString();
-      } catch (e) {
-        const separator = url.includes("?") ? "&" : "?";
-        url = `${url}${separator}room=${encodeURIComponent(this.room)}`;
-      }
     }
 
     this.serverUrl = url;

@@ -20,15 +20,12 @@ const io = new Server(server, {
 
 app.use(
   express.static(path.join(__dirname, "public"), {
-    etag: true,
-    lastModified: true,
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith("index.html")) {
-        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-        return;
-      }
-
-      res.setHeader("Cache-Control", "public, max-age=3600, must-revalidate");
+    etag: false,
+    lastModified: false,
+    setHeaders: (res) => {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Expires", "0");
     },
   }),
 );
@@ -42,25 +39,7 @@ app.get("/api/info", (req, res) => {
   res.json({ url: getPublicUrl(req) });
 });
 
-const rooms = new Map();
-
-function getRoomPeers(room) {
-  if (!rooms.has(room)) rooms.set(room, new Map());
-  return rooms.get(room);
-}
-
-function sanitizeRoom(value) {
-  const room = Array.isArray(value) ? value[0] : value;
-  if (typeof room === "string" && /^[a-zA-Z0-9_-]{6,64}$/.test(room)) {
-    return room;
-  }
-  return "public";
-}
-
-function broadcastPeers(room) {
-  const roomPeers = getRoomPeers(room);
-  io.to(room).emit("peers-updated", Array.from(roomPeers.values()));
-}
+const peers = new Map();
 
 function getDevice(ua) {
   if (/iPhone/.test(ua)) return { type: "phone", icon: "📱", name: "iPhone" };
@@ -109,18 +88,15 @@ function genName() {
 }
 
 io.on("connection", (socket) => {
-  const room = sanitizeRoom(socket.handshake.query.room);
-  const roomPeers = getRoomPeers(room);
   const ua = socket.handshake.headers["user-agent"] || "";
   const device = getDevice(ua);
   const name = genName();
   const peer = { id: socket.id, name, device };
 
-  socket.join(room);
-  roomPeers.set(socket.id, peer);
+  peers.set(socket.id, peer);
   socket.emit("your-info", peer);
-  broadcastPeers(room);
-  console.log(`+ ${name} (${device.name}) room=${room}`);
+  io.emit("peers-updated", Array.from(peers.values()));
+  console.log(`+ ${name} (${device.name})`);
 
   [
     "transfer-request",
@@ -130,7 +106,7 @@ io.on("connection", (socket) => {
   ].forEach((ev) => {
     socket.on(ev, (data = {}) => {
       if (typeof data.to !== "string") return;
-      if (!roomPeers.has(data.to)) return;
+      if (!peers.has(data.to)) return;
 
       const target = io.sockets.sockets.get(data.to);
       if (target) target.emit(ev, { ...data, from: socket.id });
@@ -138,10 +114,9 @@ io.on("connection", (socket) => {
   });
 
   socket.on("disconnect", () => {
-    roomPeers.delete(socket.id);
-    if (roomPeers.size === 0) rooms.delete(room);
-    else broadcastPeers(room);
-    console.log(`- ${name} room=${room}`);
+    peers.delete(socket.id);
+    io.emit("peers-updated", Array.from(peers.values()));
+    console.log(`- ${name}`);
   });
 });
 
